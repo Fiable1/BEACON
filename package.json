@@ -1,0 +1,31 @@
+{
+  "name": "beacon-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BEACON Tech Rwanda organisational website and administration platform",
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev": "concurrently -n api,web -c blue,green \"npm --prefix backend run start:dev\" \"npm --prefix frontend run dev\"",
+    "dev:api": "npm --prefix backend run start:dev",
+    "dev:web": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "build:api": "npm --prefix backend run build",
+    "build:web": "npm --prefix frontend run build",
+    "test": "npm --prefix backend run test",
+    "test:e2e": "npm --prefix backend run test:e2e",
+    "test:web": "npm --prefix frontend run test:e2e",
+    "db:generate": "npm --prefix backend run prisma:generate",
+    "db:migrate": "npm --prefix backend run prisma:migrate:dev",
+    "db:migrate:deploy": "npm --prefix backend run prisma:migrate:deploy",
+    "db:seed": "npm --prefix backend run prisma:seed",
+    "db:studio": "npm --prefix backend run prisma:studio",
+    "format": "npm --prefix backend run format && npm --prefix frontend run format"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

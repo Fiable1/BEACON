@@ -1,0 +1,566 @@
+// BEACON Tech Rwanda — relational data model
+// PostgreSQL + Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  TEMPORARY
+}
+
+enum WorkMode {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum VacancyStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ARCHIVED
+}
+
+enum ApplicationStatus {
+  NEW
+  SCREENING
+  INTERVIEW
+  OFFER
+  HIRED
+  REJECTED
+  WITHDRAWN
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_REVIEW
+  RESPONDED
+  CLOSED
+  SPAM
+}
+
+enum MediaProvider {
+  LOCAL
+  S3
+}
+
+enum NewsletterStatus {
+  PENDING
+  CONFIRMED
+  UNSUBSCRIBED
+}
+
+enum NotificationType {
+  ENQUIRY
+  APPLICATION
+  SYSTEM
+  NEWSLETTER
+}
+
+enum RedirectType {
+  PERMANENT
+  TEMPORARY
+}
+
+model User {
+  id                  String     @id @default(uuid()) @db.Uuid
+  email               String     @unique
+  passwordHash        String
+  firstName           String
+  lastName            String
+  status              UserStatus @default(ACTIVE)
+  roleId              String     @db.Uuid
+  role                Role       @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  lastLoginAt         DateTime?
+  failedLoginAttempts Int        @default(0)
+  lockedUntil         DateTime?
+  mustChangePassword  Boolean    @default(false)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  deletedAt           DateTime?
+
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  mediaUploads        MediaAsset[]         @relation("MediaUploader")
+  auditLogs           AuditLog[]
+  enquiryNotes        EnquiryNote[]
+  notifications       Notification[]
+
+  @@index([roleId])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       User[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique
+  description String
+  group       String
+  createdAt   DateTime @default(now())
+
+  roles RolePermission[]
+
+  @@index([group])
+}
+
+model RolePermission {
+  id           String     @id @default(uuid()) @db.Uuid
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+model RefreshToken {
+  id                String         @id @default(uuid()) @db.Uuid
+  userId            String         @db.Uuid
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash         String         @unique
+  familyId          String         @db.Uuid
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  replacedByTokenId String?        @db.Uuid
+  replacedBy        RefreshToken?  @relation("TokenRotation", fields: [replacedByTokenId], references: [id], onDelete: SetNull)
+  replaces          RefreshToken[] @relation("TokenRotation")
+  ip                String?
+  userAgent         String?
+  createdAt         DateTime       @default(now())
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Page {
+  id           String        @id @default(uuid()) @db.Uuid
+  slug         String        @unique
+  title        String
+  eyebrow      String?
+  heroTitle    String?
+  heroSubtitle String?
+  body         String?       @db.Text
+  status       ContentStatus @default(DRAFT)
+  publishedAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+
+  sections PageSection[]
+  seo      SeoMetadata?
+
+  @@index([status, publishedAt])
+  @@index([deletedAt])
+}
+
+model PageSection {
+  id        String   @id @default(uuid()) @db.Uuid
+  pageId    String   @db.Uuid
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  key       String
+  type      String   @default("text")
+  heading   String?
+  body      String?  @db.Text
+  items     Json?
+  order     Int      @default(0)
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([pageId, key])
+  @@index([pageId, order])
+}
+
+model Service {
+  id           String        @id @default(uuid()) @db.Uuid
+  slug         String        @unique
+  name         String
+  tagline      String
+  summary      String        @db.Text
+  description  String        @db.Text
+  icon         String        @default("code")
+  benefits     String[]
+  capabilities String[]
+  deliverables String[]
+  featured     Boolean       @default(false)
+  order        Int           @default(0)
+  status       ContentStatus @default(DRAFT)
+  publishedAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+
+  projects  ProjectService[]
+  enquiries ContactEnquiry[]
+  seo       SeoMetadata?
+
+  @@index([status, order])
+  @@index([featured])
+  @@index([deletedAt])
+}
+
+model ProjectCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  slug        String   @unique
+  name        String
+  description String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  projects Project[]
+}
+
+model Project {
+  id           String          @id @default(uuid()) @db.Uuid
+  slug         String          @unique
+  title        String
+  client       String?
+  summary      String          @db.Text
+  description  String          @db.Text
+  challenge    String?         @db.Text
+  solution     String?         @db.Text
+  outcomes     String[]
+  technologies String[]
+  year         Int?
+  featured     Boolean         @default(false)
+  order        Int             @default(0)
+  status       ContentStatus   @default(DRAFT)
+  publishedAt  DateTime?
+  categoryId   String          @db.Uuid
+  category     ProjectCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  coverImageId String?         @db.Uuid
+  coverImage   MediaAsset?     @relation("ProjectCover", fields: [coverImageId], references: [id], onDelete: SetNull)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  deletedAt    DateTime?
+
+  gallery  ProjectImage[]
+  services ProjectService[]
+  seo      SeoMetadata?
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([featured])
+  @@index([deletedAt])
+}
+
+model ProjectImage {
+  id        String     @id @default(uuid()) @db.Uuid
+  projectId String     @db.Uuid
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  mediaId   String     @db.Uuid
+  media     MediaAsset @relation("ProjectGallery", fields: [mediaId], references: [id], onDelete: Cascade)
+  caption   String?
+  order     Int        @default(0)
+  createdAt DateTime   @default(now())
+
+  @@unique([projectId, mediaId])
+  @@index([projectId, order])
+}
+
+model ProjectService {
+  projectId String  @db.Uuid
+  serviceId String  @db.Uuid
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, serviceId])
+  @@index([serviceId])
+}
+
+model Career {
+  id               String         @id @default(uuid()) @db.Uuid
+  slug             String         @unique
+  title            String
+  department       String
+  location         String
+  employmentType   EmploymentType
+  workMode         WorkMode       @default(ONSITE)
+  description      String         @db.Text
+  responsibilities String[]
+  requirements     String[]
+  niceToHave       String[]
+  salaryRange      String?
+  positions        Int            @default(1)
+  status           VacancyStatus  @default(DRAFT)
+  postedAt         DateTime?
+  deadline         DateTime?
+  closedAt         DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  deletedAt        DateTime?
+
+  applications JobApplication[]
+  seo          SeoMetadata?
+
+  @@index([status, postedAt])
+  @@index([department])
+  @@index([deadline])
+  @@index([deletedAt])
+}
+
+model JobApplication {
+  id           String            @id @default(uuid()) @db.Uuid
+  reference    String            @unique
+  careerId     String            @db.Uuid
+  career       Career            @relation(fields: [careerId], references: [id], onDelete: Restrict)
+  firstName    String
+  lastName     String
+  email        String
+  phone        String?
+  location     String?
+  portfolioUrl String?
+  linkedinUrl  String?
+  coverLetter  String?           @db.Text
+  cvMediaId    String?           @db.Uuid
+  cvMedia      MediaAsset?       @relation("ApplicationCv", fields: [cvMediaId], references: [id], onDelete: SetNull)
+  status       ApplicationStatus @default(NEW)
+  notes        String?           @db.Text
+  source       String?
+  ipHash       String?
+  userAgent    String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@unique([careerId, email])
+  @@index([careerId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ContactEnquiry {
+  id           String        @id @default(uuid()) @db.Uuid
+  reference    String        @unique
+  firstName    String
+  lastName     String
+  email        String
+  phone        String?
+  company      String?
+  serviceId    String?       @db.Uuid
+  service      Service?      @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  serviceLabel String?
+  timeline     String?
+  message      String        @db.Text
+  status       EnquiryStatus @default(NEW)
+  category     String?
+  consent      Boolean       @default(false)
+  ipHash       String?
+  userAgent    String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  notes EnquiryNote[]
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@index([serviceId])
+}
+
+model EnquiryNote {
+  id        String         @id @default(uuid()) @db.Uuid
+  enquiryId String         @db.Uuid
+  enquiry   ContactEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  authorId  String?        @db.Uuid
+  author    User?          @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  body      String         @db.Text
+  createdAt DateTime       @default(now())
+
+  @@index([enquiryId, createdAt])
+}
+
+model MediaAsset {
+  id           String        @id @default(uuid()) @db.Uuid
+  filename     String
+  originalName String
+  key          String        @unique
+  url          String
+  provider     MediaProvider @default(LOCAL)
+  mimeType     String
+  size         Int
+  width        Int?
+  height       Int?
+  alt          String?
+  checksum     String?
+  uploadedById String?       @db.Uuid
+  uploadedBy   User?         @relation("MediaUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+
+  projectCovers Project[]        @relation("ProjectCover")
+  galleryItems  ProjectImage[]   @relation("ProjectGallery")
+  applications  JobApplication[] @relation("ApplicationCv")
+  seoImages     SeoMetadata[]    @relation("SeoOgImage")
+
+  @@index([createdAt])
+  @@index([deletedAt])
+  @@index([provider])
+}
+
+model SeoMetadata {
+  id            String      @id @default(uuid()) @db.Uuid
+  pageId        String?     @unique @db.Uuid
+  page          Page?       @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  serviceId     String?     @unique @db.Uuid
+  service       Service?    @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  projectId     String?     @unique @db.Uuid
+  project       Project?    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  careerId      String?     @unique @db.Uuid
+  career        Career?     @relation(fields: [careerId], references: [id], onDelete: Cascade)
+  title         String?
+  description   String?     @db.Text
+  canonicalUrl  String?
+  focusKeyword  String?
+  ogTitle       String?
+  ogDescription String?     @db.Text
+  ogImageId     String?     @db.Uuid
+  ogImage       MediaAsset? @relation("SeoOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+  twitterCard   String      @default("summary_large_image")
+  robotsIndex   Boolean     @default(true)
+  robotsFollow  Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([ogImageId])
+}
+
+model Redirect {
+  id        String       @id @default(uuid()) @db.Uuid
+  fromPath  String       @unique
+  toPath    String
+  type      RedirectType @default(PERMANENT)
+  isActive  Boolean      @default(true)
+  note      String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([isActive])
+}
+
+model NewsletterSubscriber {
+  id               String           @id @default(uuid()) @db.Uuid
+  email            String           @unique
+  name             String?
+  status           NewsletterStatus @default(PENDING)
+  source           String?
+  consentAt        DateTime         @default(now())
+  confirmedAt      DateTime?
+  unsubscribedAt   DateTime?
+  confirmTokenHash String?
+  confirmExpiresAt DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([status])
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String?          @db.Uuid
+  user      User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  message   String           @db.Text
+  link      String?
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorEmail String?
+  action     String
+  entityType String?
+  entityId   String?
+  method     String
+  path       String
+  ip         String?
+  userAgent  String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}
+
+model SiteSetting {
+  id             String   @id @default(uuid()) @db.Uuid
+  key            String   @unique
+  value          Json
+  group          String   @default("general")
+  isPublic       Boolean  @default(false)
+  updatedByEmail String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([group])
+  @@index([isPublic])
+}
+
+model AnalyticsEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  path         String
+  referrerHost String?
+  device       String?
+  createdAt    DateTime @default(now())
+
+  @@index([path, createdAt])
+  @@index([createdAt])
+}
