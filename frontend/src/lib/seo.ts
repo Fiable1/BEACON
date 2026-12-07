@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import { SITE_URL } from './env';
 import { getSettings, setting } from './content';
 import type { SeoMetadata } from './types';
@@ -30,7 +30,7 @@ export async function buildMetadata(input: MetadataInput): Promise<Metadata> {
   const title = input.title?.trim() || defaultTitle;
   const description = input.description?.trim() || defaultDescription;
   const url = absoluteUrl(input.path);
-  const image = absoluteUrl(input.image || '/images/og-default.png');
+  const image = absoluteUrl(input.image || '/images/og-default.svg');
 
   return {
     title,
@@ -71,3 +71,4 @@ export function metadataFromSeo(
     noIndex: seo?.noIndex ?? false,
   };
 }
+

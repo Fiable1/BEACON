@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -10,12 +10,28 @@
   --slate: #64748b;
   --soft: #f7f9fc;
   --line: #e4eaf3;
+  --surface: #ffffff;
+  --surface-alt: #f7f9fc;
+  --text: #081220;
+  --text-muted: #64748b;
   --radius: 18px;
   --font-syne: 'Syne', 'Poppins', system-ui, sans-serif;
   --font-poppins: 'Poppins', system-ui, sans-serif;
   --font-inter: 'Inter', system-ui, sans-serif;
   --font-open-sans: 'Open Sans', system-ui, sans-serif;
   color-scheme: light;
+}
+
+.dark {
+  --navy: #e8eef8;
+  --slate: #9fb0c9;
+  --soft: #0f1b2d;
+  --line: #1f3048;
+  --surface: #0b1628;
+  --surface-alt: #101d31;
+  --text: #eef4ff;
+  --text-muted: #9fb0c9;
+  color-scheme: dark;
 }
 
 * {
@@ -30,8 +46,8 @@ html {
 
 body {
   margin: 0;
-  background: #fff;
-  color: var(--navy);
+  background: var(--surface);
+  color: var(--text);
   font-family: var(--font-open-sans), system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.65;
@@ -49,7 +65,7 @@ h4,
 h5,
 h6 {
   font-family: var(--font-poppins), system-ui, sans-serif;
-  color: var(--navy);
+  color: var(--text);
   text-wrap: balance;
 }
 
@@ -384,9 +400,9 @@ a {
 
 /* ---- Scroll reveal ---- */
 .reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s ease, transform 0.45s ease;
   transition-delay: var(--reveal-delay, 0s);
 }
 
@@ -451,3 +467,116 @@ a {
     transform: none;
   }
 }
+
+/* ---- Dark mode compatibility (pragmatic overrides for existing light-first classes) ---- */
+.dark body { background: var(--surface); color: var(--text); }
+.dark .bg-white { background-color: #0f1b2d !important; }
+.dark .bg-soft { background-color: #132238 !important; }
+.dark .bg-soft\/70 { background-color: rgba(19, 34, 56, 0.7) !important; }
+.dark .bg-soft\/60 { background-color: rgba(19, 34, 56, 0.6) !important; }
+.dark .bg-soft\/50 { background-color: rgba(19, 34, 56, 0.5) !important; }
+.dark .text-navy { color: #eef4ff !important; }
+.dark .text-slate { color: #9fb0c9 !important; }
+.dark .border-line { border-color: #22344d !important; }
+.dark .divide-line > :not([hidden]) ~ :not([hidden]) { border-color: #22344d !important; }
+.dark .shadow-card { box-shadow: 0 20px 40px rgba(0,0,0,0.35) !important; }
+.dark .card { background-color: #101d31; border-color: #22344d; }
+.dark .field { background-color: #0b1628; border-color: #2a3f5c; color: #eef4ff; }
+.dark .field::placeholder { color: #7f93ad; }
+.dark .btn-outline { background-color: transparent; border-color: #2a3f5c; color: #eef4ff; }
+.dark .btn-outline:hover { border-color: #4b6a92; background-color: rgba(255,255,255,0.04); }
+.dark .btn-primary { background-color: #2563eb; color: #fff; }
+.dark .btn-primary:hover { background-color: #1d4fd7; }
+.dark .eyebrow { color: #82e65a; }
+.dark .prose-site { color: #b7c7da; }
+.dark .prose-site h2, .dark .prose-site h3, .dark .prose-site strong { color: #eef4ff; }
+.dark .admin-table th { color: #9fb0c9; border-color: #22344d; }
+.dark .admin-table td { border-color: #22344d; }
+.dark .admin-table tbody tr:hover { background: #132238; }
+.dark input, .dark textarea, .dark select { color-scheme: dark; }
+
+/* ---- Skeletons ---- */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #e9eef6;
+  border-radius: 10px;
+}
+.dark .skeleton { background: #1a2a40; }
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+  animation: shimmer 1.4s infinite;
+}
+.dark .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+}
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+
+/* ---- Side reveal animations ---- */
+.reveal-left {
+  animation: slide-in-left 0.55s ease both;
+  animation-delay: var(--reveal-delay, 0s);
+}
+.reveal-right {
+  animation: slide-in-right 0.55s ease both;
+  animation-delay: var(--reveal-delay, 0s);
+}
+@keyframes slide-in-left { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+@keyframes slide-in-right { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+
+/* ---- Splash / logo intro ---- */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: #081220;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+.splash-screen.splash-hide { opacity: 0; visibility: hidden; pointer-events: none; }
+.splash-logo {
+  animation: splash-pop 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.splash-tag {
+  margin-top: 18px;
+  color: rgba(255,255,255,0.72);
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-align: center;
+  animation: fade-up .8s .25s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes splash-pop {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ---- Page loading bar ---- */
+.page-loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #2563eb, #82e65a, #2563eb);
+  background-size: 200% 100%;
+  animation: loading-bar 1.2s linear infinite;
+  z-index: 120;
+}
+@keyframes loading-bar {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.dark .from-soft { --tw-gradient-from: #132238 var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(19 34 56 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.dark .to-white { --tw-gradient-to: #0f1b2d var(--tw-gradient-to-position) !important; }
+.dark .from-white { --tw-gradient-from: #0f1b2d var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(15 27 45 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+/* JS-failsafe: never block the site forever */
+.splash-screen { animation: splash-auto-hide 0.4s ease 2.4s forwards; }
+@keyframes splash-auto-hide { to { opacity: 0; visibility: hidden; pointer-events: none; } }

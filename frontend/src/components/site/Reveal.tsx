@@ -8,11 +8,13 @@ export function Reveal({
   className,
   delay = 0,
   as: Tag = 'div',
+  from = 'up',
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
   as?: 'div' | 'section' | 'li' | 'article';
+  from?: 'up' | 'left' | 'right';
 }) {
   const ref = useRef<HTMLElement | null>(null);
   const [visible, setVisible] = useState(false);
@@ -39,10 +41,12 @@ export function Reveal({
     return () => observer.disconnect();
   }, []);
 
+  const base = from === 'left' ? 'reveal-left' : from === 'right' ? 'reveal-right' : 'reveal';
+
   return (
     <Tag
       ref={ref as never}
-      className={cn('reveal', visible && 'is-visible', className)}
+      className={cn(base, visible && 'is-visible', className)}
       style={{ ['--reveal-delay' as string]: `${delay}ms` }}
     >
       {children}

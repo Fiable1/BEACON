@@ -1,0 +1,17 @@
+{
+  "name": "BEACON Tech Rwanda",
+  "short_name": "BEACON",
+  "description": "The Power of Transformation. Software, AI and digital products from Kigali, Rwanda.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#081220",
+  "theme_color": "#081220",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

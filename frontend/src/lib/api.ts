@@ -60,12 +60,15 @@ export async function apiFetchWithMeta<T>(
     cache: 'no-store',
     headers: { Accept: 'application/json', ...init?.headers },
   });
-  const payload = (await response.json()) as ApiEnvelope<T> & {
-    success: false;
-    message?: string;
-  };
+  const payload = (await response.json()) as
+    | ApiEnvelope<T>
+    | { success: false; message?: string | string[]; details?: unknown };
   if (!response.ok || payload.success === false) {
-    throw new ApiError(payload.message || 'The request could not be completed.', response.status);
+    const message = 'message' in payload ? payload.message : undefined;
+    throw new ApiError(
+      Array.isArray(message) ? message.join(' ') : message || 'The request could not be completed.',
+      response.status,
+    );
   }
   return { data: payload.data, meta: payload.meta };
 }

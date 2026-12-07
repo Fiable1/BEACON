@@ -1,4 +1,4 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import { ArrowRight, Check, Compass, Layers, Rocket } from 'lucide-react';
 import { getPage, getProjects, getServices, getSettings, setting } from '@/lib/content';
 import { ServiceGallery } from '@/components/site/ServiceGallery';
@@ -19,7 +19,7 @@ export async function generateMetadata() {
     title: seo?.title || page?.heroTitle || 'BEACON Tech Rwanda',
     description: seo?.description || page?.heroSubtitle || undefined,
     path: '/',
-    image: seo?.ogImage?.url || '/images/og-default.png',
+    image: seo?.ogImage?.url || '/images/og-default.svg',
     noIndex: seo?.noIndex ?? false,
   });
 }
@@ -41,7 +41,7 @@ export default async function HomePage() {
     <>
       <section className="overflow-hidden border-b border-line bg-gradient-to-b from-soft to-white">
         <div className="container-page grid items-center gap-12 py-16 lg:grid-cols-[0.92fr_1.08fr] lg:py-24">
-          <div className="animate-fade-up">
+          <Reveal from="left">
             <p className="eyebrow">{page?.eyebrow || 'BEACON Tech Rwanda'}</p>
             <h1 className="mt-5 font-heading text-[clamp(2.6rem,6vw,4.6rem)] font-extrabold leading-[1.05] tracking-[-0.03em]">
               {page?.heroTitle || 'The Power of Transformation.'}
@@ -67,11 +67,11 @@ export default async function HomePage() {
               <span className="h-1 w-1 rounded-full bg-green-dark" />
               <span>Cloud</span>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="animate-fade-up [animation-delay:120ms]">
+          <Reveal from="right" delay={120}>
             <ServiceGallery services={services} />
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -89,7 +89,7 @@ export default async function HomePage() {
           </div>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service, index) => (
-              <Reveal key={service.id} delay={index * 60}>
+              <Reveal key={service.id} delay={index * 60} from={index % 2 === 0 ? 'left' : 'right'}>
                 <ServiceCard service={service} index={index} />
               </Reveal>
             ))}
@@ -116,9 +116,9 @@ export default async function HomePage() {
             ).map((step, index) => {
               const Icon = [Compass, Layers, Rocket][index] ?? Check;
               return (
-                <Reveal key={step.title} delay={index * 80}>
+                <Reveal key={step.title} delay={index * 80} from={index % 2 === 0 ? 'left' : 'right'}>
                   <div className="card h-full text-center">
-                    <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-navy text-white">
+                    <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-navy text-white dark:bg-blue">
                       <Icon size={20} />
                     </span>
                     <h3 className="mt-5 font-heading text-lg font-bold">{step.title}</h3>
@@ -164,10 +164,11 @@ export default async function HomePage() {
       </section>
 
       <CtaBand
-        title={email ? 'Let’s talk about your project.' : 'Tell us what you are building.'}
+        title={email ? 'Letâ€™s talk about your project.' : 'Tell us what you are building.'}
         description="Share a short brief and we will get back to you with the right next step."
         secondary={{ href: '/about', label: 'Learn more about us' }}
       />
     </>
   );
 }
+
