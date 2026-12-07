@@ -1,5 +1,6 @@
 ﻿import { Suspense } from 'react';
-import { Mail, MapPin, Phone } from 'lucide-react';
+import Image from 'next/image';
+import { Mail, MapPin, Phone, ArrowUpRight } from 'lucide-react';
 import { PageHero } from '@/components/site/PageHero';
 import { getPage, getServices, getSettings, setting } from '@/lib/content';
 import { buildMetadata } from '@/lib/seo';
@@ -114,6 +115,39 @@ export default async function ContactPage() {
               <Suspense fallback={<div className="text-sm text-slate">Loading formâ€¦</div>}>
                 <ContactForm services={services.map((s) => ({ id: s.id, name: s.name }))} />
               </Suspense>
+            </div>
+          </div>
+        </div>
+
+        <div className="container-page pb-20 sm:pb-24">
+          <div className="overflow-hidden rounded-panel border border-line bg-white shadow-card dark:bg-[#101d31]">
+            <div className="grid lg:grid-cols-[1.1fr_0.9fr]">
+              <div className="relative min-h-[280px] sm:min-h-[380px]">
+                <Image
+                  src="/images/brand/norrsken-house-kigali.jpg"
+                  alt="Norrsken House Kigali, where BEACON is based"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 60vw"
+                  className="object-cover"
+                  priority={false}
+                />
+              </div>
+              <div className="flex flex-col justify-center p-8 sm:p-10">
+                <p className="eyebrow">Our location</p>
+                <h2 className="mt-3 font-heading text-2xl font-bold text-navy sm:text-3xl">Visit us at Norrsken House Kigali.</h2>
+                <p className="mt-4 leading-relaxed text-slate">
+                  We’re based at Norrsken House, Kigali — a place for builders, innovators and ambitious ideas.
+                </p>
+                <p className="mt-4 text-sm font-medium text-navy">{address || 'Norrsken House Kigali, Kigali, Rwanda'}</p>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Norrsken+House+Kigali"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline mt-6 w-fit"
+                >
+                  Get directions <ArrowUpRight size={16} />
+                </a>
+              </div>
             </div>
           </div>
         </div>

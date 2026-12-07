@@ -3,17 +3,26 @@
 import { useEffect, useState } from 'react';
 import { Logo } from './Logo';
 
+const KEY = 'beacon_splash_seen';
+
 export function SplashScreen() {
-  const [visible, setVisible] = useState(true);
+  const [show, setShow] = useState(false);
   const [hiding, setHiding] = useState(false);
 
   useEffect(() => {
+    try {
+      if (sessionStorage.getItem(KEY) === '1') return;
+      sessionStorage.setItem(KEY, '1');
+    } catch {
+      // If storage is unavailable, show once for this mount only.
+    }
+
+    setShow(true);
     const hide = () => setHiding(true);
-    const remove = () => setVisible(false);
-    const hideTimer = window.setTimeout(hide, 700);
-    const removeTimer = window.setTimeout(remove, 1100);
-    // Safety fallback: never block the site for long.
-    const hardRemove = window.setTimeout(remove, 1800);
+    const remove = () => setShow(false);
+    const hideTimer = window.setTimeout(hide, 900);
+    const removeTimer = window.setTimeout(remove, 1300);
+    const hardRemove = window.setTimeout(remove, 2000);
     window.addEventListener('pointerdown', hide, { once: true });
     window.addEventListener('keydown', hide, { once: true });
     return () => {
@@ -25,7 +34,7 @@ export function SplashScreen() {
     };
   }, []);
 
-  if (!visible) return null;
+  if (!show) return null;
 
   return (
     <div
